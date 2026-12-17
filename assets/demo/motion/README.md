@@ -2,7 +2,7 @@
 
 [Light MP4](light.mp4) · [Dark MP4](dark.mp4) · 1280 × 720 · 24 fps · 18 seconds · Silent
 
-Open [the player](index.html) from a local copy or a static site. **Auto** follows the device theme, including changes during playback. **Light** and **Dark** temporarily override it. Pause to inspect a frame, press **Stop** to return to the start or choose a chapter to inspect the same instant in either version.
+Watch the [interactive demo](https://jeoncwcw.github.io/moca4d/#demo) or open the [local player](index.html). **Auto** follows the device theme, including changes during playback. **Light** and **Dark** temporarily override it. Pause to inspect a frame, press **Stop** to return to the start or choose a chapter to inspect the same instant in either version.
 
 | Time | What to look for |
 | --- | --- |

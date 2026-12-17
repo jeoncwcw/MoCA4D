@@ -4,6 +4,7 @@
 </h1>
 
 <p align="center">
+  <a href="https://jeoncwcw.github.io/moca4d/">🌐&nbsp;Project</a> &ensp;
   <a href="https://arxiv.org/abs/2611.34370">📄&nbsp;arXiv</a> &ensp;
   <a href="https://arxiv.org/pdf/2611.34370">📑&nbsp;PDF</a> &ensp;
   <a href="https://huggingface.co/jeoncwcw/MoCA4D">🤗&nbsp;Hugging&nbsp;Face</a> &ensp;
@@ -17,6 +18,7 @@
 <summary><strong>🎬&nbsp; 18-second demo</strong> &nbsp;·&nbsp; Auto theme</summary>
 
 <p align="center">
+  <a href="https://jeoncwcw.github.io/moca4d/#demo">
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo/motion/light.jpg">
@@ -25,6 +27,7 @@
     <source media="(prefers-color-scheme: light)" type="image/webp" srcset="assets/demo/motion/light.webp">
     <img width="800" src="assets/demo/motion/light.jpg" alt="A dog runs with a frisbee. The view pulls back to show camera and object motion, then reveals the predicted and updated 3D boxes.">
   </picture>
+  </a>
 </p>
 </details>
 
@@ -44,7 +47,7 @@ https://github.com/user-attachments/assets/84d8c1da-b52d-4d2e-a797-909ac9b22140
 
 MoCA4D tracks a moving object as a metric 3D box in monocular video. Give it RGB frames, camera intrinsics and a 2D box for each tracked object in every frame. It estimates the camera motion shared by all objects, each object's motion, and eight box corners in the current camera frame.
 
-In the [demo](assets/demo/motion/README.md), **orange** follows the camera and **teal** follows the dog. The dashed box transports the previous estimate into the current frame. The solid box incorporates the new observation. The 3D camera model and the textured surface of the dog illustrate the estimates. The footage has no 3D ground truth.
+In the [demo](assets/demo/motion/README.md), **orange** follows the camera and **teal** follows the dog. The dashed box transports the previous estimate into the current frame. The solid box incorporates the new observation. The 3D camera model and the textured surface of the dog illustrate the estimates. The footage has no 3D ground truth. [Compare Dynamic KF + size with Star on more videos](https://jeoncwcw.github.io/moca4d/#tracks).
 
 ## Run the frisbee example
 
