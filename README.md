@@ -1,42 +1,50 @@
-<h1 align="center">MoCA4D</h1>
+<h1 align="center">
+  MoCA4D: Monocular 3D Bounding Box Lifting<br>and Tracking with Camera and Object Motion<br>
+  <sub><sup>Changwoo Jeon &nbsp;·&nbsp; Jongyoo Kim &emsp;|&emsp; Yonsei University</sup></sub>
+</h1>
 
 <p align="center">
-  <strong>Monocular 3D Bounding Box Lifting and Tracking with Camera and Object Motion</strong><br>
-  Changwoo Jeon &nbsp;·&nbsp; Jongyoo Kim<br>
-  Yonsei University
+  <a href="https://arxiv.org/abs/2611.34370">📄&nbsp;arXiv</a> &ensp;
+  <a href="https://arxiv.org/pdf/2611.34370">📑&nbsp;PDF</a> &ensp;
+  <a href="https://huggingface.co/jeoncwcw/MoCA4D">🤗&nbsp;Hugging&nbsp;Face</a> &ensp;
+  <a href="#run-the-frisbee-example">🐾&nbsp;Demo</a> &ensp;
+  <a href="docs/data.md">🗂️&nbsp;Data</a> &ensp;
+  <a href="docs/training.md">🛠️&nbsp;Training</a> &ensp;
+  <a href="docs/evaluation.md">📊&nbsp;Evaluation</a>
 </p>
 
-<p align="center">
-  <a href="https://arxiv.org/abs/2611.34370">arXiv</a>&nbsp;·
-  <a href="https://arxiv.org/pdf/2611.34370">PDF</a>&nbsp;·
-  <a href="https://huggingface.co/jeoncwcw/MoCA4D">Hugging Face</a>&nbsp;·
-  <a href="#run-the-frisbee-example">Demo</a>&nbsp;·
-  <a href="docs/data.md">Data</a>&nbsp;·
-  <a href="docs/training.md">Training</a>&nbsp;·
-  <a href="docs/evaluation.md">Evaluation</a>
-</p>
+<details name="moca4d-film" open>
+<summary><strong>🎬&nbsp; 18-second demo</strong> &nbsp;·&nbsp; Auto theme</summary>
 
 <p align="center">
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo/motion/light.jpg">
-  <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/demo/motion/dark.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
-  <source media="(prefers-color-scheme: light)" type="image/webp" srcset="assets/demo/motion/light.webp">
-  <img width="896" src="assets/demo/motion/light.jpg" alt="The view pulls back from a dog carrying a frisbee to reveal a moving camera, its path and the dog's predicted and updated 3D boxes.">
-</picture>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo/motion/light.jpg">
+    <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/demo/motion/dark.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
+    <source media="(prefers-color-scheme: light)" type="image/webp" srcset="assets/demo/motion/light.webp">
+    <img width="800" src="assets/demo/motion/light.jpg" alt="A dog runs with a frisbee. The view pulls back to show camera and object motion, then reveals the predicted and updated 3D boxes.">
+  </picture>
 </p>
+</details>
 
-<p align="center">
-  <strong>18-second demo</strong> &nbsp;
-  <a href="assets/demo/motion/light.mp4">Light</a>&nbsp;·
-  <a href="assets/demo/motion/dark.mp4">Dark</a>&nbsp;·
-  <a href="assets/demo/motion/README.md">Scene guide</a>
-</p>
+<details name="moca4d-film">
+<summary>☀️&nbsp; Light &nbsp;·&nbsp; Video controls</summary>
+
+https://github.com/user-attachments/assets/96b2decd-486d-4019-b3c9-ddb1779c86d4
+
+</details>
+
+<details name="moca4d-film">
+<summary>🌙&nbsp; Dark &nbsp;·&nbsp; Video controls</summary>
+
+https://github.com/user-attachments/assets/84d8c1da-b52d-4d2e-a797-909ac9b22140
+
+</details>
 
 MoCA4D tracks a moving object as a metric 3D box in monocular video. Give it RGB frames, camera intrinsics and a 2D box for each tracked object in every frame. It estimates the camera motion shared by all objects, each object's motion, and eight box corners in the current camera frame.
 
-In the film, **orange** follows the camera and **teal** follows the dog. The dashed box transports the previous estimate into the current frame. The solid box incorporates the new observation. The 3D camera model and the textured surface of the dog illustrate the estimates. The footage has no 3D ground truth.
+In the [demo](assets/demo/motion/README.md), **orange** follows the camera and **teal** follows the dog. The dashed box transports the previous estimate into the current frame. The solid box incorporates the new observation. The 3D camera model and the textured surface of the dog illustrate the estimates. The footage has no 3D ground truth.
 
 ## Run the frisbee example
 

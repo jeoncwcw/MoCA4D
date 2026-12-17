@@ -2,7 +2,7 @@
 
 [Light MP4](light.mp4) · [Dark MP4](dark.mp4) · 1280 × 720 · 24 fps · 18 seconds · Silent
 
-Open [the player](index.html) from a local copy or a static site. **Auto** follows the device theme, including changes during playback. **Light** and **Dark** temporarily override it. Use the chapter buttons to inspect the same instant in either version.
+Open [the player](index.html) from a local copy or a static site. **Auto** follows the device theme, including changes during playback. **Light** and **Dark** temporarily override it. Pause to inspect a frame, press **Stop** to return to the start or choose a chapter to inspect the same instant in either version.
 
 | Time | What to look for |
 | --- | --- |
@@ -32,7 +32,7 @@ To use this demo on a static website, keep this folder together. The following e
         loading="lazy" allowfullscreen></iframe>
 ```
 
-The repository preview uses a short WebP that plays once and ends on the first update. A still JPEG is provided for reduced-motion settings. Full-length video is available in both MP4 links above.
+The repository preview plays the full 18-second sequence once at 24 fps. It follows the display theme and uses a still image when reduced motion is enabled. Expand **Light** or **Dark** in the [repository README](../../../README.md) for playback controls. The MP4 links above provide both original 720p videos.
 
 ## Credits
 
