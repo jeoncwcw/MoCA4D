@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A single video, two moving trajectories and a 3D box updated from frame to frame.">
+<title>MoCA4D · Camera and object motion</title>
+<script>
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const autoTheme = () => scheme.matches ? 'dark' : 'light';
+  root.dataset.theme = autoTheme();
+  if (new URLSearchParams(location.search).has('embed')) root.dataset.embed = 'true';
+</script>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:light;--page:#fff;--paper:#f8f9fb;--ink:#162d3d;--muted:#496276;--rule:#d8e1e8;--accent:#006d7c;--dot:#0397aa;--pred:#3e5987;--cam:#d77535}
+  :root[data-theme=dark]{color-scheme:dark;--page:#10151c;--paper:#151b24;--ink:#f1f6ff;--muted:#b2c1d2;--rule:#35414e;--accent:#58e2ee;--dot:#40d9e5;--pred:#adbdfd;--cam:#ffae6f}
+  html,body,h1,p,figure{margin:0}
+  body{background:var(--page);color:var(--ink);font:16px/1.45 "Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{width:min(1100px,93%,max(760px,calc((100svh - 355px) * 1.77778)));margin:clamp(20px,3vh,44px) auto 26px}
+  header,footer,nav,.heading,.switch,.legend,.legend span{display:flex;align-items:center}
+  header,footer{justify-content:space-between;gap:10px;flex-wrap:wrap}
+  header{margin-bottom:18px}
+  h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.045em;line-height:1.15}
+  .heading{gap:18px}
+  .heading span{font-size:16px;font-weight:500;color:var(--muted)}
+  .switch{gap:3px}
+  button{cursor:pointer;color:inherit;background:none;font:inherit;border:0;padding:0}
+  .switch button{font-size:13px;font-weight:600;padding:8px 13px;color:var(--muted);border-radius:6px}
+  .switch button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+  button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .frame{background:var(--paper);position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px}
+  video{display:block;width:100%;height:100%;object-fit:contain}
+  video:focus-visible{outline-offset:-4px}
+  .legend{color:var(--muted);justify-content:center;gap:clamp(12px,3vw,42px);font-size:14px;flex-wrap:wrap;padding:16px 0 18px}
+  .legend span{gap:8px}
+  .legend i{display:inline-block;width:24px;border-top:2px solid var(--dot)}
+  .legend .dash{border-top:2px dashed var(--pred)}
+  .legend .amber{border-color:var(--cam)}
+  nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  nav button{text-align:left;border-top:2px solid var(--rule);padding:12px 4px 10px 0;font-size:15px;font-weight:600;line-height:1.22}
+  small{display:block;color:var(--muted);font:12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.03em;margin-bottom:4px}
+  nav button[aria-current],nav button:hover{color:var(--accent);border-color:var(--dot)}
+  nav button[aria-current] small{color:var(--accent)}
+  footer{margin-top:16px;color:var(--muted);font-size:13px}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover,.switch button:hover:not([aria-pressed=true]){color:var(--accent)}
+  .note{font-size:14px;color:var(--muted);padding-top:6px;max-width:78ch}
+  [data-embed] main{width:100%;margin:0}
+  [data-embed] :is(header,footer,figcaption,nav,.note){display:none}
+  [data-embed] .frame{border-radius:0}
+  @media(max-width:800px){
+    main{margin-top:18px}.heading{gap:12px}.heading span{font-size:14px}
+    nav button{font-size:13px;min-height:72px}.legend{font-size:13px}.switch button{min-height:40px}
+  }
+  @media(max-width:610px){
+    .heading span{display:none}.switch button{padding:8px 12px;min-height:44px}
+    header{margin-bottom:12px}main{width:94%}
+    .legend{display:grid;justify-content:space-between;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;padding:14px 0}
+    .legend span{gap:6px}.legend i{width:18px}
+    nav{grid-template-columns:1fr;gap:0}
+    nav button{display:flex;gap:18px;align-items:center;min-height:46px;border-top:1px solid var(--rule);font-size:15px;padding:8px 2px}
+    small{margin:0;min-width:62px}
+    .note{font-size:13px;margin-top:6px}footer{font-size:12px}
+  }
+  .controls{display:flex;gap:10px;align-items:center;padding:2px 6px;background:var(--paper);border-radius:0 0 10px 10px}
+  .controls button,.controls select{display:grid;place-items:center;width:42px;height:42px;color:var(--ink);border:0;background:none}
+  .controls button:hover{color:var(--accent)}
+  .controls button svg{width:18px;height:18px;display:block}
+  #play[data-on=true] .start,#play[data-on=false] .pause{display:none}
+  #position{width:100%;height:36px;accent-color:var(--accent);margin:0;min-width:40px;cursor:pointer;appearance:none;background:transparent}
+  #position::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--fraction,0%),var(--rule) var(--fraction,0%))}
+  #position::-webkit-slider-thumb{appearance:none;border-radius:50%;background:var(--accent);width:13px;height:13px;margin-top:-4.5px}
+  #position::-moz-range-track{background:var(--rule);height:4px}
+  #position::-moz-range-progress{background:var(--accent);height:4px}
+  #position::-moz-range-thumb{background:var(--accent);border:0}
+  #elapsed{font:12px/1 ui-monospace,Menlo,monospace;white-space:nowrap;margin-left:5px}
+  .controls select{width:65px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600;flex-shrink:0}
+  .controls select option{color:var(--ink);background:var(--page)}
+  :root:not([data-embed]) .frame{border-radius:10px 10px 0 0}
+  :root:not([data-embed]) video{cursor:pointer}
+  .controls button{flex-shrink:0}
+  [data-embed] .controls,[hidden]{display:none!important}
+  @media(max-width:610px){
+    .controls{gap:3px;padding:0 2px}
+    .controls select{font-size:12px;width:56px}
+    .controls button{width:38px;height:44px}
+    #elapsed{font-size:11px}
+  }
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none;transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="heading"><h1>MoCA4D</h1><span>Camera and object motion</span></div>
+  <div class="switch" role="group" aria-label="Video and page theme">
+    <button data-mode="auto" aria-pressed="true">Auto</button>
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+<figure>
+  <div class="frame"><video id="film" width="1280" height="720" preload="metadata" muted playsinline controls aria-label="A dog returning a frisbee. The view pulls back from the footage to show the moving camera, the segmented dog and two stages of a 3D box estimate."></video></div>
+  <div class="controls" role="group" aria-label="Media controls" hidden>
+    <button type="button" id="play" aria-label="Play" data-on="false">
+      <svg class="start" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5Q5 2 6.5 2.8L21 11.2Q22 12 21 12.8L6.5 21.2Q5 22 5 20.5Z"/></svg>
+      <svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg>
+    </button>
+    <input id="position" type="range" min="0" max="431" value="0" step="1" aria-label="Playback position in frames">
+    <output id="elapsed" aria-live="off">0:00 / 0:18</output>
+    <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button type="button" id="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3V9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
+  </div>
+  <figcaption class="legend"><span><i class="dash"></i>Motion prediction</span><span><i></i>Updated 3D box</span><span><i></i>Object path</span><span><i class="amber"></i>Camera path</span></figcaption>
+</figure>
+<nav aria-label="Jump to a frame">
+  <button data-frame="0"><small>00.00 s</small>Input video</button>
+  <button data-frame="112"><small>04.67 s</small>Two paths</button>
+  <button data-frame="145"><small>06.04 s</small>Prediction</button>
+  <button data-frame="165"><small>06.88 s</small>Box update</button>
+  <button data-frame="248"><small>10.33 s</small>Camera LCD</button>
+  <button data-frame="323"><small>13.46 s</small>Second update</button>
+</nav>
+<p class="note">The dashed box shows the previous estimate moved into the current frame. The solid box incorporates the new observation. The camera display shows that frame from the original viewpoint.</p>
+<footer>
+  <span>Dynamic KF + size &nbsp;·&nbsp; 18 s &nbsp;·&nbsp; 24 fps &nbsp;·&nbsp; Silent</span>
+  <span><a id="download" href="light.mp4" download="MoCA4D.mp4">Download MP4</a> &nbsp;·&nbsp; Video by <a href="https://www.pexels.com/video/a-dog-returning-a-frisbee-7080212/">Brixiv</a></span>
+</footer>
+<noscript><a href="light.mp4">Light video</a> · <a href="dark.mp4">Dark video</a></noscript>
+</main>
+<script>
+  const film = document.querySelector('#film');
+  const modes = [...document.querySelectorAll('[data-mode]')];
+  const jumps = [...document.querySelectorAll('[data-frame]')];
+  const link = document.querySelector('#download');
+  let mode = 'auto', snapshot = null;
+  function paintChapter() {
+    const frame = Math.floor(film.currentTime*24+.001);
+    const cue = frame>=372 ? jumps[0] : jumps.filter(b => Number(b.dataset.frame)<=frame).pop();
+    jumps.forEach(b => b===cue ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
+  }
+  function choose(next) {
+    mode = next;
+    const theme = mode==='auto' ? autoTheme() : mode;
+    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    if (film.dataset.theme===theme) return;
+    const state = snapshot || { time:film.currentTime, playing:!film.paused && !film.ended, rate:film.playbackRate };
+    snapshot = state;
+    film.pause();
+    root.dataset.theme = film.dataset.theme = theme;
+    film.poster = theme+'.jpg';
+    link.href = theme+'.mp4';
+    link.download = 'MoCA4D-'+theme+'.mp4';
+    film.onloadedmetadata = () => {
+      if (film.currentSrc!==link.href) return;
+      const saved = snapshot;
+      if (!saved) return;
+      snapshot = null;
+      film.playbackRate = saved.rate;
+      if (saved.time>0) film.currentTime = Math.min(saved.time,film.duration-1/48);
+      if (saved.playing) film.play().catch(()=>{});
+    };
+    film.src = theme+'.mp4';
+    film.load();
+  }
+  function seekFrame(n) {
+    const time = (n+.12)/24;
+    if(snapshot) snapshot.time = time;
+    else film.currentTime = time;
+  }
+  modes.forEach(b=>b.onclick=()=>choose(b.dataset.mode));
+  jumps.forEach(b=>b.onclick=()=>seekFrame(Number(b.dataset.frame)));
+  film.addEventListener('timeupdate',paintChapter);
+  film.addEventListener('seeked',paintChapter);
+  const follow = () => { if (mode==='auto') choose('auto') };
+  if(scheme.addEventListener) scheme.addEventListener('change',follow);
+  else scheme.addListener(follow);
+  const panel = document.querySelector('.controls');
+  const play = document.querySelector('#play');
+  const position = document.querySelector('#position');
+  const elapsed = document.querySelector('#elapsed');
+  const speed = document.querySelector('#speed');
+  const full = document.querySelector('#fullscreen');
+  const embedded = root.hasAttribute('data-embed');
+  let repaint = 0;
+  function tick(){
+    const time = Math.min(film.currentTime,18);
+    const n = Math.min(431,Math.floor(time*24+.001));
+    position.value = n;
+    position.style.setProperty('--fraction',(n/431*100)+'%');
+    position.setAttribute('aria-valuetext',time.toFixed(2)+' seconds of 18');
+    elapsed.textContent = '0:'+String(Math.floor(time)).padStart(2,'0')+' / 0:18';
+    cancelAnimationFrame(repaint);
+    if(!film.paused&&!film.ended) repaint = requestAnimationFrame(tick);
+  }
+  function toggle(){
+    if (film.paused) film.play().catch(()=>{});
+    else film.pause();
+  }
+  function reflect(){
+    const on = !film.paused && !film.ended;
+    play.dataset.on = String(on);
+    play.setAttribute('aria-label',on?'Pause':'Play');
+    tick();
+  }
+  if(!embedded) {
+    panel.hidden=false;
+    film.controls=false;
+    film.tabIndex=0;
+    film.onclick=()=>{if(!film.controls)toggle()};
+    film.addEventListener('keydown',event=>{
+      if(film.controls) return;
+      if(event.key===' '||event.key==='Enter'){event.preventDefault();toggle()}
+      if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+        event.preventDefault();film.pause();
+        seekFrame(Math.max(0,Math.min(431,Number(position.value)+(event.key==='ArrowRight'?1:-1))));
+      }
+    });
+    play.onclick=toggle;
+    for(const name of ['play','pause','ended','seeked','loadeddata'])film.addEventListener(name,reflect);
+    position.oninput=()=>seekFrame(Number(position.value));
+    speed.onchange=()=>{film.playbackRate=Number(speed.value);if(snapshot)snapshot.rate=film.playbackRate};
+    film.addEventListener('ratechange',()=>{
+      if(snapshot)return;
+      const choice=Array.from(speed.options).find(o=>Number(o.value)===film.playbackRate);
+      if(choice)speed.value=choice.value;
+    });
+    full.hidden=!(film.requestFullscreen||film.webkitEnterFullscreen);
+    full.onclick=async()=>{
+      try{
+        film.controls=true;
+        if(film.requestFullscreen)await film.requestFullscreen();
+        else film.webkitEnterFullscreen();
+      }catch{film.controls=false}
+    };
+    document.addEventListener('fullscreenchange',()=>{film.controls=!!document.fullscreenElement});
+    film.addEventListener('webkitendfullscreen',()=>{film.controls=false});
+  }
+  choose('auto');
+</script>
+</body>
+</html>

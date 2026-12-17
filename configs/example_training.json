@@ -1,0 +1,6 @@
+[
+  {
+    "clip": "../assets/hot3d",
+    "features": "../runs/hot3d_taps.pt"
+  }
+]

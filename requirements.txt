@@ -1,0 +1,2 @@
+# From a source checkout. Choose a matching torch / torchvision build first.
+-e .[video]

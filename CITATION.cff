@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use MoCA4D in your research, please cite the paper below."
+type: software
+repository-code: https://github.com/jeoncwcw/MoCA4D
+license: MIT
+title: MoCA4D
+authors:
+  - family-names: Jeon
+    given-names: Changwoo
+    affiliation: Yonsei University
+  - family-names: Kim
+    given-names: Jongyoo
+    affiliation: Yonsei University
+url: https://arxiv.org/abs/2611.34370
+preferred-citation:
+  type: article
+  title: "MoCA4D: Monocular 3D Bounding Box Lifting and Tracking with Camera and Object Motion"
+  authors:
+    - family-names: Jeon
+      given-names: Changwoo
+    - family-names: Kim
+      given-names: Jongyoo
+  year: 2026
+  journal: arXiv
+  volume: "abs/2611.34370"
+  url: https://arxiv.org/abs/2611.34370

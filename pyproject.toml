@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "moca4d"
+version = "0.1.0"
+description = "Prompted monocular 3D cuboid lifting and tracking with camera and object motion"
+requires-python = ">=3.11"
+authors = [{ name = "Changwoo Jeon" }, { name = "Jongyoo Kim" }]
+license-files = ["LICENSE", "NOTICES.md", "docs/MoCA3D-LICENSE.txt", "moca4d/third_party/*/LICENSE"]
+dependencies = [
+  "numpy>=1.26,<2", "Pillow>=10", "scipy>=1.12,<2", "torch>=2.6; sys_platform != 'darwin'", "torchvision>=0.21; sys_platform != 'darwin'",
+  "torch==2.15.0; sys_platform == 'darwin'", "torchvision==0.29.2; sys_platform == 'darwin'",
+  "safetensors>=0.4", "einops>=0.8", "addict==2.4.0", "typing_extensions>=4.9",
+  "omegaconf>=2.3,<2.5", "tqdm>=4.64"
+]
+
+[project.optional-dependencies]
+video = ["opencv-python-headless>=4.9,<4.12"]
+dev = ["pytest>=8", "ruff>=0.9", "opencv-python-headless>=4.9,<4.12"]
+road = ["pyarrow>=14,<20", "pandas>=2.1,<3"]
+aria = ["projectaria-tools==2.1.1"]
+
+[project.urls]
+Repository = "https://github.com/jeoncwcw/MoCA4D"
+Checkpoints = "https://huggingface.co/jeoncwcw/MoCA4D"
+Paper = "https://arxiv.org/abs/2611.34370"
+
+[project.scripts]
+moca4d = "moca4d.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["moca4d"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/ckpts", "/runs", "/deps", "/data", "/graphify-out", "/.runtime", "/.venv", "/dist", "/.github", "*.pt", "*.safetensors"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py311"
+extend-exclude = ["moca4d/third_party"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B023"]

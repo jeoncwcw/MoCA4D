@@ -1,0 +1,147 @@
+{
+  "observation": {
+    "projection_channels": [
+      256,
+      512,
+      1024,
+      1024
+    ],
+    "fusion_channels": 256,
+    "neck_channels": 128,
+    "output_stride": 4,
+    "head_hidden_channels": {
+      "heatmap_logits": 96,
+      "offsets": 32,
+      "depth": 32,
+      "confidence_logits": 32
+    },
+    "head_activation": "relu",
+    "head_init": {
+      "conv_bias": 0.0,
+      "heatmap_bias": -2.19
+    },
+    "box_prior": {
+      "input_channels": 4,
+      "clamp": 4.0,
+      "gate_init_logit": -3.0,
+      "dropout": 0.1
+    },
+    "box_embedding": {
+      "temperature": 10000,
+      "scale": 6.283185307179586
+    },
+    "bca": {
+      "pyramid_levels": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks_per_level": 2,
+      "hidden_dim": 256,
+      "num_heads": 8,
+      "ffn_dim": 1024,
+      "activation": "relu",
+      "dropout": 0.15,
+      "pre_norm": true,
+      "window_attention": {
+        "pyramid_levels": [
+          0,
+          1
+        ],
+        "size": 7,
+        "shift_size": 3
+      }
+    },
+    "readout": {
+      "anchor_rule": "per_corner_clamp",
+      "heatmap_activation": "sigmoid",
+      "softmax_temperature": 0.01,
+      "offset_normalization": "image_wh",
+      "grid_coordinate_convention": "cell_center"
+    },
+    "depth": {
+      "representation": "metric_camera_z",
+      "activation": "softplus",
+      "epsilon": 1e-06
+    },
+    "confidence": {
+      "activation": "sigmoid"
+    }
+  },
+  "dynamic": {
+    "num_layers": 6,
+    "hidden_dim": 512,
+    "num_heads": 8,
+    "ffn_dim": 2048,
+    "activation": "gelu",
+    "dropout": 0.0,
+    "pre_norm": true,
+    "register_tokens": 4,
+    "camera_tokens": 8,
+    "object_tokens": 8,
+    "motion_head_hidden_dim": 256,
+    "motion_head_activation": "relu",
+    "rotation_representation": "rotation_6d",
+    "rotation_6d_convention": "first_two_columns",
+    "box_embedding_injection": "linear_xyxy_add_object",
+    "attention_bias": {
+      "camera_object_penalty": 2.0,
+      "object_context_margin": 0.25,
+      "object_outside_penalty": 4.0
+    }
+  },
+  "numerics": {
+    "epsilon": 1e-06
+  },
+  "motion_options": {
+    "pairwise_v2": {
+      "spatial_prior": true,
+      "query_box_embedding": true,
+      "prior_dropout": 0.0
+    },
+    "object_motion": {
+      "center_conditioning": true,
+      "translation_parameterization": "pivot",
+      "center_scale": 1.0
+    },
+    "gmflow_matching": {
+      "dim": 128,
+      "layers": 2,
+      "heads": 4,
+      "ffn_multiplier": 4,
+      "local_radius": 2,
+      "temperature": 1.0,
+      "checkpoint_matching": true
+    },
+    "camera_head": {
+      "input_norm": "none",
+      "activation": "gelu"
+    },
+    "object_head": {
+      "input_norm": "layernorm",
+      "activation": "gelu"
+    }
+  },
+  "loss": {
+    "A_rotation_weight": 1.0,
+    "A_translation_weight": 1.0,
+    "B_rotation_weight": 1.0,
+    "B_translation_weight": 1.0,
+    "translation_scale": 1.0,
+    "translation_beta": 0.01,
+    "corner_scale": 1.0,
+    "corner_beta": 0.05,
+    "rollout_weight": 0.1,
+    "motion_only_steps": 0,
+    "rollout_ramp_steps": 0,
+    "horizon_schedule": [
+      [
+        0,
+        8
+      ]
+    ],
+    "B_rotation_penalty": "huber",
+    "B_rotation_huber_delta_deg": 5.0
+  }
+}
