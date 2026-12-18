@@ -18,7 +18,7 @@ moca4d render --clip runs/frisbee --predictions runs/kf.npz \
   --prior --output runs/kf.mp4
 ```
 
-A cache is bound to the input archive and the exact RGB files. Changes to the boxes, timestamps, calibration or pixels require a fresh cache. To save space, leave off `--features` and read RGB directly. Use `--device cpu` or `--device cuda:0` to override automatic CUDA selection. The CPU path works on macOS.
+A cache is bound to the input archive and the exact RGB files. Changes to the boxes, timestamps, calibration or pixels require a fresh cache. To save space, leave off `--features` and read RGB directly. Inference selects CUDA when available and CPU otherwise. Pass `--device cpu`, `--device cuda:0` or, on Apple silicon, `--device mps` to `moca4d infer` to select a device explicitly. See [hardware checks](verification.md#hardware-checks).
 
 ## Your own video
 

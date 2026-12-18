@@ -22,6 +22,20 @@ python tools/check_install.py --training
 
 The second command includes the first check and one pretraining and one adaptation update per branch. It writes temporary files, checks the expected number of estimates, verifies camera composition, then removes the test outputs. It leaves `ckpts/` untouched. Use `--root PATH` to supply an alternate checkpoint directory.
 
+## Hardware checks
+
+We tested [the setup and examples](../README.md#environment-setup) on an Apple M3 with 16 GB of unified memory, macOS, Python 3.11, PyTorch 2.15.0, torchvision 0.29.2, NumPy 1.26.4 and OpenCV 4.11. A separate environment with just NumPy and Pillow passed all five replay checks.
+
+| Command | Input | Devices tested | Peak CPU process RSS |
+| --- | --- | --- | ---: |
+| `python demo.py` | Four archived HOT3D frames | CPU | 63 MiB |
+| `moca4d infer` with Star | Seven HOT3D frames, three tracks | CPU, MPS | 5.2 GiB |
+| `moca4d infer --filter dynamic-kf-size --dense` | 165 frisbee frames, one track | CPU, MPS | 3.3 GiB |
+
+For each inference run we read RGB frames directly and used the released checkpoints. Both devices produced the same output counts and masks. The largest difference in estimated 3D centers between CPU and MPS was below 0.03 mm on these clips. This compares two executions of the model. It does not measure tracking accuracy.
+
+To measure peak resident memory on macOS, prefix the command with `/usr/bin/time -l` and read `maximum resident set size` in bytes. The table reports the CPU process for each separate run, excluding other applications, video preparation and rendering. Memory use depends on the workload and system. We have not established a minimum system RAM or GPU VRAM requirement. For training and [feature caching](inference.md#one-encoder-pass-two-filters), budget separately for the dataset and stored features.
+
 ## Scope of the release checks
 
 | Path | Coverage |
@@ -49,4 +63,4 @@ The following checks separate fresh forward passes and training tests from evalu
 | Omni3D evaluation | Rescoring 177,561 archived predictions yielded 19.2080% overall 3D IoU. The aggregate difference was below 10⁻¹⁰ percentage points. |
 | MOVi-F evaluation | The selected frames matched 37,028 full-rollout and 33,859 reset-8 scores across 147 scenes. Reaggregating the saved scores reproduced 56.8347% and 71.7159% 3D IoU, respectively. |
 
-The local release checks used Python 3.11 on macOS with CPU PyTorch, NumPy 1.26 and OpenCV 4.11. The full training runs, fresh inference on every benchmark frame, SAM 2 prompt generation at dataset scale, GPU mixed precision and multi-GPU training were outside these checks. See the [training notes](training.md#adaptation-mixture-and-reproducibility) for differences in data loading and execution.
+We compared the paper implementation on CPU. The full training runs, fresh inference on every benchmark frame, SAM 2 prompt generation at dataset scale, GPU mixed precision and multi-GPU training were outside these checks. See the [training notes](training.md#adaptation-mixture-and-reproducibility) for differences in data loading and execution.

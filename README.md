@@ -8,6 +8,7 @@
   <a href="https://arxiv.org/abs/2611.34370">📄&nbsp;arXiv</a> &ensp;
   <a href="https://arxiv.org/pdf/2611.34370">📑&nbsp;PDF</a> &ensp;
   <a href="https://huggingface.co/jeoncwcw/MoCA4D">🤗&nbsp;Hugging&nbsp;Face</a> &ensp;
+  <a href="#environment-setup">⚙️&nbsp;Setup</a> &ensp;
   <a href="#run-the-frisbee-example">🐾&nbsp;Demo</a> &ensp;
   <a href="docs/data.md">🗂️&nbsp;Data</a> &ensp;
   <a href="docs/training.md">🛠️&nbsp;Training</a> &ensp;
@@ -22,9 +23,9 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/demo/motion/light.jpg">
-    <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/demo/motion/dark.webp">
+    <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/demo/motion/preview-dark.webp">
     <source media="(prefers-color-scheme: dark)" srcset="assets/demo/motion/dark.jpg">
-    <source media="(prefers-color-scheme: light)" type="image/webp" srcset="assets/demo/motion/light.webp">
+    <source media="(prefers-color-scheme: light)" type="image/webp" srcset="assets/demo/motion/preview-light.webp">
     <img width="800" src="assets/demo/motion/light.jpg" alt="A dog runs with a frisbee. The view pulls back to show camera and object motion, then reveals the predicted and updated 3D boxes.">
   </picture>
   </a>
@@ -45,28 +46,48 @@ https://github.com/user-attachments/assets/84d8c1da-b52d-4d2e-a797-909ac9b22140
 
 </details>
 
-MoCA4D tracks a moving object as a metric 3D box in monocular video. Give it RGB frames, camera intrinsics and a 2D box for each tracked object in every frame. It estimates the camera motion shared by all objects, each object's motion, and eight box corners in the current camera frame.
+MoCA4D lifts **2D tracks into metric 3D boxes** in monocular video. Given RGB frames, camera intrinsics and a 2D box per object per frame, it estimates the camera motion shared by all objects, each object's motion and the eight corners of each box in the current camera frame.
 
-In the [demo](assets/demo/motion/README.md), **orange** follows the camera and **teal** follows the dog. The dashed box transports the previous estimate into the current frame. The solid box incorporates the new observation. The 3D camera model and the textured surface of the dog illustrate the estimates. The footage has no 3D ground truth. [Compare Dynamic KF + size with Star on more videos](https://jeoncwcw.github.io/moca4d/#tracks).
+In the [demo](assets/demo/motion/README.md), **orange** follows the camera and **teal** follows the dog. The dashed box shows the prediction from motion. The solid box incorporates the new observation. The camera model and the textured dog illustrate the estimates. The footage has no 3D ground truth. [Compare Star and Dynamic KF + size on eight videos](https://jeoncwcw.github.io/moca4d/#tracks).
 
-## Run the frisbee example
+## Environment setup
 
-Use Python 3.11 and FFmpeg with H.264 support. Run the commands from the repository root. If you use uv, you can create the environment with `uv venv --seed --python 3.11 .venv`. The [offline check](#verify-the-installation-on-hot3d) works without weights or a GPU.
+Use **Python 3.11**. For video preparation and MP4 export, install **FFmpeg** with the `libx264` encoder on your `PATH`. The [offline HOT3D replay](#verify-the-installation-on-hot3d) needs only NumPy and Pillow. You can skip the rest of setup for that check.
+
+| Hardware | How to run inference |
+| --- | --- |
+| CPU | Use `--device cpu`. The full frisbee example runs without a dedicated GPU. |
+| Apple silicon | Add `--device mps` to `moca4d infer` to use the GPU. macOS defaults to CPU. |
+| NVIDIA GPU | Inference selects CUDA automatically when available. Use `--device cuda:0` to select a device. |
+
+We tested CPU and MPS inference on an **Apple M3 with 16 GB of unified memory**. CPU inference peaked at **3.3 GiB** of resident memory for the 165-frame frisbee clip and **5.2 GiB** for the seven-frame HOT3D check. These measurements cover the example runs only. Minimum RAM, CUDA VRAM and training requirements vary by workload. [Test details](docs/verification.md#hardware-checks) · [Training guide](docs/training.md)
+
+### Install
 
 ```bash
 git clone https://github.com/jeoncwcw/MoCA4D.git
 cd MoCA4D
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[video]'
 ```
 
-Download the [trained branches](https://huggingface.co/jeoncwcw/MoCA4D) to `ckpts/ema_18535.pt` (observation) and `ckpts/ema_05000.pt` (motion). The encoder command installs the frozen DA3-Large-1.1 weights and source separately. Both commands verify SHA-256 digests. [File layout and checksums](docs/weights.md)
+For CUDA, install [PyTorch and torchvision](https://pytorch.org/get-started/locally/) for your system in the activated environment first. Then run these commands from the repository root.
+
+```bash
+python -m pip install -e '.[video]'
+ffmpeg -hide_banner -encoders | grep libx264
+```
+
+### Download weights
+
+The [two trained branches](https://huggingface.co/jeoncwcw/MoCA4D) and the frozen DA3-Large-1.1 encoder take **1.90 GiB** together under `ckpts/`. Both commands verify SHA-256 digests. [File layout and checksums](docs/weights.md)
 
 ```bash
 moca4d weights fetch
 moca4d weights encoder
 ```
+
+## Run the frisbee example
 
 Get the **3840 × 2160, 24 fps** version of [A Dog Returning a Frisbee by Brixiv](https://www.pexels.com/video/a-dog-returning-a-frisbee-7080212/) from Pexels. Save it as `frisbee.mp4`. The preparation script selects seconds 9–20 and aligns the included prompts and estimated intrinsics with 165 frames at 15 Hz.
 

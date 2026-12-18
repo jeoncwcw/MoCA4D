@@ -4,7 +4,7 @@ The observation and motion branches train separately. The encoder stays frozen. 
 
 ## Check the training loop
 
-After [installing the package](../README.md#run-the-frisbee-example) and [setting up DA3](weights.md), use the small HOT3D validation excerpt only as a software check. You do not need pretrained MoCA4D weights to run these commands.
+After [installing the package](../README.md#environment-setup) and [setting up DA3](weights.md), use the small HOT3D validation excerpt only as a software check. You do not need pretrained MoCA4D weights to run these commands.
 
 ```bash
 moca4d cache --clip assets/hot3d --output runs/hot3d_taps.pt
